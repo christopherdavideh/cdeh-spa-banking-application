@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ClienteService, NotificationService } from '../../services';
-import { ClienteResponse } from '../../interface';
+import { CustomerService, NotificationService } from '../../services';
+import { ClientResponse } from '../../interface';
 import {
   TableComponent,
   TableColumn,
@@ -11,14 +11,14 @@ import {
 import { ButtonComponent } from '../../components/button/button.component';
 
 @Component({
-  selector: 'app-cliente-list',
+  selector: 'app-customer-list',
   standalone: true,
   imports: [CommonModule, TableComponent, ButtonComponent],
   templateUrl: './customer-list.component.html',
   styleUrls: ['./customer-list.component.scss'],
 })
-export class ClienteListComponent implements OnInit {
-  clientes: ClienteResponse[] = [];
+export class CustomerListComponent implements OnInit {
+  customers: ClientResponse[] = [];
   columns: TableColumn[] = [
     { key: 'party.name', label: 'Nombre', sortable: true },
     { key: 'party.identification', label: 'Identificación', sortable: true },
@@ -31,70 +31,70 @@ export class ClienteListComponent implements OnInit {
     {
       label: 'Ver',
       variant: 'primary',
-      action: (cliente) => this.viewCliente(cliente),
+      action: (customer) => this.viewCustomer(customer),
     },
     {
       label: 'Editar',
       variant: 'secondary',
-      action: (cliente) => this.editCliente(cliente),
+      action: (customer) => this.editCustomer(customer),
     },
     {
       label: 'Eliminar',
       variant: 'danger',
-      action: (cliente) => this.deleteCliente(cliente),
+      action: (customer) => this.deleteCustomer(customer),
     },
   ];
 
   constructor(
-    private readonly clienteService: ClienteService,
+    private readonly customerService: CustomerService,
     private readonly notificationService: NotificationService,
     private readonly router: Router
   ) {}
 
   ngOnInit(): void {
-    this.loadClientes();
+    this.loadCustomers();
   }
 
-  private loadClientes(): void {
-    this.clienteService.getAllClientes().subscribe({
-      next: (clientes) => {
-        this.clientes = clientes;
+  private loadCustomers(): void {
+    this.customerService.getAllCustomers().subscribe({
+      next: (customers) => {
+        this.customers = customers;
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los clientes');
-        console.error('Error loading clientes:', error);
+        console.error('Error loading customers:', error);
       },
     });
   }
 
   navigateToCreate(): void {
-    this.router.navigate(['/clientes/crear']);
+    this.router.navigate(['/customers/create']);
   }
 
-  viewCliente(cliente: ClienteResponse): void {
-    this.router.navigate(['/clientes', cliente.id]);
+  viewCustomer(customer: ClientResponse): void {
+    this.router.navigate(['/customers', customer.id]);
   }
 
-  editCliente(cliente: ClienteResponse): void {
-    this.router.navigate(['/clientes', cliente.id, 'editar']);
+  editCustomer(customer: ClientResponse): void {
+    this.router.navigate(['/customers', customer.id, 'edit']);
   }
 
-  deleteCliente(cliente: ClienteResponse): void {
+  deleteCustomer(customer: ClientResponse): void {
     if (
       confirm(
-        `¿Está seguro de que desea eliminar al cliente ${cliente.party.name}?`
+        `¿Está seguro de que desea eliminar al cliente ${customer.party.name}?`
       )
     ) {
-      this.clienteService.deleteCliente(cliente.id).subscribe({
+      this.customerService.deleteCustomer(customer.id).subscribe({
         next: () => {
           this.notificationService.showSuccess(
             'Cliente eliminado exitosamente'
           );
-          this.loadClientes();
+          this.loadCustomers();
         },
         error: (error) => {
           this.notificationService.showError('Error al eliminar el cliente');
-          console.error('Error deleting cliente:', error);
+          console.error('Error deleting customer:', error);
         },
       });
     }

@@ -1,56 +1,63 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Cuenta, CuentaResponse, UpdateBalanceRequest } from '../../interface';
+import {
+  AccountRequest,
+  AccountResponse,
+  UpdateBalanceRequest,
+} from '../../interface';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class CuentaService {
+export class AccountService {
   private readonly baseUrl = `${environment.apiUrl}/cuentas`;
 
   constructor(private readonly http: HttpClient) {}
 
-  getAllCuentas(): Observable<CuentaResponse[]> {
-    return this.http.get<CuentaResponse[]>(this.baseUrl);
+  getAllAccounts(): Observable<AccountResponse[]> {
+    return this.http.get<AccountResponse[]>(this.baseUrl);
   }
 
-  getCuentaById(id: string): Observable<CuentaResponse> {
-    return this.http.get<CuentaResponse>(`${this.baseUrl}/${id}`);
+  getAccountById(id: string): Observable<AccountResponse> {
+    return this.http.get<AccountResponse>(`${this.baseUrl}/${id}`);
   }
 
-  getCuentaByNumber(accountNumber: string): Observable<CuentaResponse> {
-    return this.http.get<CuentaResponse>(
+  getAccountByNumber(accountNumber: string): Observable<AccountResponse> {
+    return this.http.get<AccountResponse>(
       `${this.baseUrl}/number/${accountNumber}`
     );
   }
 
-  getCuentasByCustomer(customerId: string): Observable<CuentaResponse[]> {
-    return this.http.get<CuentaResponse[]>(
+  getAccountsByCustomer(customerId: string): Observable<AccountResponse[]> {
+    return this.http.get<AccountResponse[]>(
       `${this.baseUrl}/customer/${customerId}`
     );
   }
 
-  createCuenta(cuenta: Cuenta): Observable<CuentaResponse> {
-    return this.http.post<CuentaResponse>(this.baseUrl, cuenta);
+  createAccount(account: AccountRequest): Observable<AccountResponse> {
+    return this.http.post<AccountResponse>(this.baseUrl, account);
   }
 
-  updateCuenta(id: string, cuenta: Cuenta): Observable<CuentaResponse> {
-    return this.http.put<CuentaResponse>(`${this.baseUrl}/${id}`, cuenta);
+  updateAccount(
+    id: string,
+    account: AccountRequest
+  ): Observable<AccountResponse> {
+    return this.http.put<AccountResponse>(`${this.baseUrl}/${id}`, account);
   }
 
   updateBalance(
     accountNumber: string,
     balanceRequest: UpdateBalanceRequest
-  ): Observable<CuentaResponse> {
-    return this.http.patch<CuentaResponse>(
+  ): Observable<AccountResponse> {
+    return this.http.patch<AccountResponse>(
       `${this.baseUrl}/${accountNumber}/balance`,
       balanceRequest
     );
   }
 
-  deleteCuenta(id: string): Observable<void> {
+  deleteAccount(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

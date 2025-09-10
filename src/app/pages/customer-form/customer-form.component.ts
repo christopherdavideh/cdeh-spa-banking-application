@@ -7,41 +7,41 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ClienteService, NotificationService } from '../../services';
-import { Cliente } from '../../interface';
+import { CustomerService, NotificationService } from '../../services';
+import { ClientRequest } from '../../interface';
 import { ValidationUtils } from '../../utils';
 import { InputComponent } from '../../components/input/input.component';
 import { ButtonComponent } from '../../components/button/button.component';
 
 @Component({
-  selector: 'app-cliente-form',
+  selector: 'app-customer-form',
   standalone: true,
   templateUrl: './customer-form.component.html',
   imports: [CommonModule, ReactiveFormsModule, InputComponent, ButtonComponent],
   styleUrls: ['./customer-form.component.scss'],
 })
-export class ClienteFormComponent implements OnInit {
-  clienteForm: FormGroup;
+export class CustomerFormComponent implements OnInit {
+  customerForm: FormGroup;
   isEditMode = false;
   isSubmitting = false;
-  clienteId: string | null = null;
+  customerId: string | null = null;
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly clienteService: ClienteService,
+    private readonly customerService: CustomerService,
     private readonly notificationService: NotificationService,
     private readonly router: Router,
     private readonly route: ActivatedRoute
   ) {
-    this.clienteForm = this.createForm();
+    this.customerForm = this.createForm();
   }
 
   ngOnInit(): void {
-    this.clienteId = this.route.snapshot.paramMap.get('id');
-    this.isEditMode = !!this.clienteId;
+    this.customerId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.customerId;
 
-    if (this.isEditMode && this.clienteId) {
-      this.loadCliente(this.clienteId);
+    if (this.isEditMode && this.customerId) {
+      this.loadCustomer(this.customerId);
     }
   }
 
@@ -72,30 +72,30 @@ export class ClienteFormComponent implements OnInit {
       : { invalidPhone: true };
   }
 
-  private loadCliente(id: string): void {
-    this.clienteService.getClienteById(id).subscribe({
-      next: (cliente) => {
-        this.clienteForm.patchValue({
-          name: cliente.party.name,
-          identification: cliente.party.identification,
-          age: cliente.party.age,
-          gender: cliente.party.gender,
-          phone: cliente.party.phone,
-          address: cliente.party.address,
-          password: cliente.customer.password,
-          status: cliente.customer.status,
+  private loadCustomer(id: string): void {
+    this.customerService.getCustomerById(id).subscribe({
+      next: (customer) => {
+        this.customerForm.patchValue({
+          name: customer.party.name,
+          identification: customer.party.identification,
+          age: customer.party.age,
+          gender: customer.party.gender,
+          phone: customer.party.phone,
+          address: customer.party.address,
+          password: customer.customer.password,
+          status: customer.customer.status,
         });
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar el cliente');
-        console.error('Error loading cliente:', error);
+        console.error('Error loading customer:', error);
         this.goBack();
       },
     });
   }
 
-  getFieldError(fieldName: string): string {
-    const field = this.clienteForm.get(fieldName);
+  getFieldError(fieldName: string): string | null {
+    const field = this.customerForm.get(fieldName);
     if (field && field.errors && field.touched) {
       if (field.errors['required']) {
         return 'Este campo es requerido';
@@ -120,11 +120,11 @@ export class ClienteFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.clienteForm.valid) {
+    if (this.customerForm.valid) {
       this.isSubmitting = true;
-      const formValue = this.clienteForm.value;
+      const formValue = this.customerForm.value;
 
-      const clienteData: Cliente = {
+      const customerData: ClientRequest = {
         party: {
           name: formValue.name,
           identification: formValue.identification,
@@ -139,12 +139,12 @@ export class ClienteFormComponent implements OnInit {
         },
       };
 
-      const operation =
-        this.isEditMode && this.clienteId
-          ? this.clienteService.updateCliente(this.clienteId, clienteData)
-          : this.clienteService.createCliente(clienteData);
+      const request$ =
+        this.isEditMode && this.customerId
+          ? this.customerService.updateCustomer(this.customerId, customerData)
+          : this.customerService.createCustomer(customerData);
 
-      operation.subscribe({
+      request$.subscribe({
         next: () => {
           const message = this.isEditMode
             ? 'Cliente actualizado exitosamente'
@@ -154,7 +154,7 @@ export class ClienteFormComponent implements OnInit {
         },
         error: (error) => {
           this.notificationService.showError('Error al guardar el cliente');
-          console.error('Error saving cliente:', error);
+          console.error('Error saving customer:', error);
           this.isSubmitting = false;
         },
       });
@@ -162,6 +162,6 @@ export class ClienteFormComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/clientes']);
+    this.router.navigate(['/customers']);
   }
 }

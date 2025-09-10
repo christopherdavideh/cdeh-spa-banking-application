@@ -1,36 +1,30 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
-import {
-  CuentaService,
-  NotificationService,
-  ClienteService,
-} from '../../services';
-import { CuentaResponse, ClienteResponse } from '../../interface';
-import { CurrencyUtils } from '../../utils';
+import { AccountService, NotificationService } from '../../services';
+import { AccountResponse } from '../../interface';
 import {
   TableComponent,
   TableColumn,
   TableAction,
 } from '../../components/table/table.component';
 import { ButtonComponent } from '../../components/button/button.component';
+import { CurrencyUtils } from '../../utils';
 
 @Component({
-  selector: 'app-cuenta-list',
+  selector: 'app-account-list',
   standalone: true,
   imports: [CommonModule, TableComponent, ButtonComponent],
   templateUrl: './account-list.component.html',
   styleUrls: ['./account-list.component.scss'],
 })
-export class CuentaListComponent implements OnInit {
-  cuentas: CuentaResponse[] = [];
-  clientes: ClienteResponse[] = [];
+export class AccountListComponent implements OnInit {
+  accounts: AccountResponse[] = [];
   cuentasWithClientData: any[] = [];
 
   columns: TableColumn[] = [
     { key: 'accountNumber', label: 'Número de Cuenta', sortable: true },
-    { key: 'clientName', label: 'Cliente', sortable: true },
+    { key: 'customerName', label: 'Cliente', sortable: true },
     { key: 'accountType', label: 'Tipo', sortable: true },
     { key: 'formattedBalance', label: 'Saldo', sortable: true },
     { key: 'accountStatusText', label: 'Estado', sortable: true },
@@ -40,23 +34,22 @@ export class CuentaListComponent implements OnInit {
     {
       label: 'Ver',
       variant: 'primary',
-      action: (cuenta) => this.viewCuenta(cuenta),
+      action: (accountData) => this.viewAccount(accountData),
     },
     {
       label: 'Editar',
       variant: 'secondary',
-      action: (cuenta) => this.editCuenta(cuenta),
+      action: (accountData) => this.editAccount(accountData),
     },
     {
       label: 'Eliminar',
       variant: 'danger',
-      action: (cuenta) => this.deleteCuenta(cuenta),
+      action: (accountData) => this.deleteAccount(accountData),
     },
   ];
 
   constructor(
-    private readonly cuentaService: CuentaService,
-    private readonly clienteService: ClienteService,
+    private readonly accountService: AccountService,
     private readonly notificationService: NotificationService,
     private readonly router: Router
   ) {}
@@ -66,54 +59,47 @@ export class CuentaListComponent implements OnInit {
   }
 
   private loadData(): void {
-    // Load both cuentas and clientes to show client names
-    forkJoin({
-      cuentas: this.cuentaService.getAllCuentas(),
-      clientes: this.clienteService.getAllClientes(),
-    }).subscribe({
-      next: ({ cuentas, clientes }) => {
-        this.cuentas = cuentas || [];
-        this.clientes = clientes || [];
+    this.accountService.getAllAccounts().subscribe({
+      next: (accounts) => {
+        this.accounts = accounts || [];
         this.processCuentasData();
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los datos');
-        console.error('Error loading data:', error);
       },
     });
   }
 
   private processCuentasData(): void {
-    this.cuentasWithClientData = this.cuentas.map((cuenta) => {
-      const cliente = this.clientes.find((c) => c.id === cuenta.customerId);
-      return {
-        ...cuenta,
-        clientName: cliente ? cliente.party.name : 'Cliente no encontrado',
-        formattedBalance: CurrencyUtils.formatCurrency(cuenta.initialBalance),
-        accountStatusText: cuenta.accountStatus ? 'Activa' : 'Inactiva',
+    this.cuentasWithClientData = this.accounts.map((account) => {
+      const processedAccount = {
+        ...account,
+        formattedBalance: CurrencyUtils.formatCurrency(account.initialBalance),
+        accountStatusText: account.accountStatus ? 'Activa' : 'Inactiva',
       };
+      return processedAccount;
     });
   }
 
   navigateToCreate(): void {
-    this.router.navigate(['/cuentas/crear']);
+    this.router.navigate(['/accounts/create']);
   }
 
-  viewCuenta(cuenta: CuentaResponse): void {
-    this.router.navigate(['/cuentas', cuenta.id]);
+  viewAccount(accountData: any): void {
+    this.router.navigate(['/accounts', accountData.accountId]);
   }
 
-  editCuenta(cuenta: CuentaResponse): void {
-    this.router.navigate(['/cuentas', cuenta.id, 'editar']);
+  editAccount(accountData: any): void {
+    this.router.navigate(['/accounts', accountData.accountId, 'edit']);
   }
 
-  deleteCuenta(cuenta: CuentaResponse): void {
+  deleteAccount(accountData: any): void {
     if (
       confirm(
-        `¿Está seguro de que desea eliminar la cuenta ${cuenta.accountNumber}?`
+        `¿Está seguro de que desea eliminar la cuenta ${accountData.accountNumber}?`
       )
     ) {
-      this.cuentaService.deleteCuenta(cuenta.id).subscribe({
+      this.accountService.deleteAccount(accountData.accountId).subscribe({
         next: () => {
           this.notificationService.showSuccess('Cuenta eliminada exitosamente');
           this.loadData();

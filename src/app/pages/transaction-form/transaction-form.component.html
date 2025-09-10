@@ -1,16 +1,16 @@
-<div class="movimiento-form-container">
+<div class="transaction-form-container">
   <div class="page-header">
-    <h2>{{ isEditMode ? "Editar Movimiento" : "Crear Movimiento" }}</h2>
+    <h2>{{ isEditMode ? "Editar Transacción" : "Crear Transacción" }}</h2>
     <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
   </div>
 
   <form
-    [formGroup]="movimientoForm"
+    [formGroup]="transactionForm"
     (ngSubmit)="onSubmit()"
-    class="movimiento-form"
+    class="transaction-form"
   >
     <div class="form-section">
-      <h3>Datos del Movimiento</h3>
+      <h3>Datos de la Transacción</h3>
       <div class="form-grid">
         <div class="customer-field">
           <label for="customerId">Cliente</label>
@@ -21,8 +21,8 @@
             (change)="onCustomerChange()"
           >
             <option value="">Seleccionar cliente</option>
-            <option *ngFor="let cliente of clientes" [value]="cliente.id">
-              {{ cliente.party.name }} - {{ cliente.party.identification }}
+            <option *ngFor="let customer of customers" [value]="customer.id">
+              {{ customer.party.name }} - {{ customer.party.identification }}
             </option>
           </select>
           <div *ngIf="getFieldError('customerId')" class="error-message">
@@ -94,7 +94,7 @@
       <app-button
         type="submit"
         variant="success"
-        [disabled]="movimientoForm.invalid || isSubmitting"
+        [disabled]="transactionForm.invalid || isSubmitting"
       >
         {{
           isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"

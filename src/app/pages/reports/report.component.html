@@ -1,0 +1,85 @@
+<div class="reportes-container">
+  <div class="page-header">
+    <h2>Reportes de Movimientos</h2>
+  </div>
+
+  <div class="filters-section">
+    <form [formGroup]="filterForm" class="filters-form">
+      <div class="filters-grid">
+        <div class="customer-field">
+          <label for="customerId">Cliente</label>
+          <select
+            id="customerId"
+            formControlName="customerId"
+            class="form-select"
+            (change)="onCustomerChange()"
+          >
+            <option value="">Todos los clientes</option>
+            <option *ngFor="let customer of customers" [value]="customer.id">
+              {{ customer.party.name }} - {{ customer.party.identification }}
+            </option>
+          </select>
+        </div>
+
+        <div class="account-field">
+          <label for="sourceAccount">Cuenta</label>
+          <select
+            id="sourceAccount"
+            formControlName="sourceAccount"
+            class="form-select"
+          >
+            <option value="">Todas las cuentas</option>
+            <option
+              *ngFor="let cuenta of customerAccounts"
+              [value]="cuenta.accountNumber"
+            >
+              {{ cuenta.accountNumber }} - {{ cuenta.accountType }}
+            </option>
+          </select>
+        </div>
+
+        <app-input
+          id="startDate"
+          label="Fecha Inicio"
+          type="text"
+          formControlName="startDate"
+        ></app-input>
+
+        <app-input
+          id="endDate"
+          label="Fecha Fin"
+          type="text"
+          formControlName="endDate"
+        ></app-input>
+      </div>
+
+      <div class="filter-actions">
+        <app-button type="button" variant="primary" (clicked)="applyFilters()">
+          Aplicar Filtros
+        </app-button>
+        <app-button
+          type="button"
+          variant="secondary"
+          (clicked)="clearFilters()"
+        >
+          Limpiar
+        </app-button>
+        <app-button
+          type="button"
+          variant="success"
+          (clicked)="downloadPDF()"
+          [disabled]="reportData.length === 0"
+        >
+          📄 Descargar PDF
+        </app-button>
+      </div>
+    </form>
+  </div>
+  <div class="table-section">
+    <app-table
+      [data]="reportData"
+      [columns]="columns"
+      [searchable]="true"
+    ></app-table>
+  </div>
+</div>

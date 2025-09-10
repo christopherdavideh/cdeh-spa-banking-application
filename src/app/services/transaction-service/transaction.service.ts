@@ -2,61 +2,61 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
-  Movimiento,
-  MovimientoResponse,
-  MovimientoRequest,
+  TransactionRequest,
+  TransactionResponse,
+  CreateTransactionRequest,
 } from '../../interface';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class MovimientoService {
+export class TransactionService {
   private readonly baseUrl = `${environment.apiUrl}/movimientos`;
 
   constructor(private readonly http: HttpClient) {}
 
-  getAllMovimientos(): Observable<MovimientoResponse[]> {
-    return this.http.get<MovimientoResponse[]>(this.baseUrl);
+  getAllTransactions(): Observable<TransactionResponse[]> {
+    return this.http.get<TransactionResponse[]>(this.baseUrl);
   }
 
-  getMovimientoById(id: string): Observable<MovimientoResponse> {
-    return this.http.get<MovimientoResponse>(`${this.baseUrl}/${id}`);
+  getTransactionById(id: string): Observable<TransactionResponse> {
+    return this.http.get<TransactionResponse>(`${this.baseUrl}/${id}`);
   }
 
-  getMovimientosByCustomerAndAccount(
+  getTransactionsByCustomerAndAccount(
     customerId: string,
     accountNumber: string,
     startDate?: string,
     endDate?: string
-  ): Observable<MovimientoResponse[]> {
+  ): Observable<TransactionResponse[]> {
     let params = new HttpParams();
     if (startDate) params = params.set('startDate', startDate);
     if (endDate) params = params.set('endDate', endDate);
 
-    return this.http.get<MovimientoResponse[]>(
+    return this.http.get<TransactionResponse[]>(
       `${this.baseUrl}/customer/${customerId}/account/${accountNumber}`,
       { params }
     );
   }
 
-  createMovimiento(
-    movimiento: MovimientoRequest
-  ): Observable<MovimientoResponse> {
-    return this.http.post<MovimientoResponse>(this.baseUrl, movimiento);
+  createTransaction(
+    transaction: CreateTransactionRequest
+  ): Observable<TransactionResponse> {
+    return this.http.post<TransactionResponse>(this.baseUrl, transaction);
   }
 
-  updateMovimiento(
+  updateTransaction(
     id: string,
-    movimiento: Movimiento
-  ): Observable<MovimientoResponse> {
-    return this.http.put<MovimientoResponse>(
+    transaction: TransactionRequest
+  ): Observable<TransactionResponse> {
+    return this.http.put<TransactionResponse>(
       `${this.baseUrl}/${id}`,
-      movimiento
+      transaction
     );
   }
 
-  deleteMovimiento(id: string): Observable<void> {
+  deleteTransaction(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

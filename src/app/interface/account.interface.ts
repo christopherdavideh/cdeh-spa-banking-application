@@ -1,4 +1,4 @@
-export interface Cuenta {
+export interface AccountRequest {
   id?: string;
   accountNumber?: string;
   accountType: 'AHORRO' | 'CORRIENTE';
@@ -9,7 +9,7 @@ export interface Cuenta {
   updatedAt?: string;
 }
 
-export interface CuentaResponse {
+export interface AccountResponse {
   id: string;
   accountNumber: string;
   accountType: 'AHORRO' | 'CORRIENTE';

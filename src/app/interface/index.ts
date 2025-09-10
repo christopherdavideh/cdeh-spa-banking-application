@@ -1,4 +1,4 @@
-export * from './cliente.interface';
-export * from './cuenta.interface';
-export * from './movimiento.interface';
+export * from './customer.interface';
+export * from './account.interface';
+export * from './transaction.interface';
 export * from './api.interface';

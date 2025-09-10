@@ -1,17 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import {
-  MovimientoService,
+  TransactionService,
   NotificationService,
-  ClienteService,
-  CuentaService,
+  CustomerService,
+  AccountService,
 } from '../../services';
 import {
-  MovimientoResponse,
-  ClienteResponse,
-  CuentaResponse,
+  TransactionResponse,
+  ClientResponse,
+  AccountResponse,
 } from '../../interface';
 import { CurrencyUtils, DateUtils } from '../../utils';
 import {
@@ -22,17 +22,17 @@ import {
 import { ButtonComponent } from '../../components/button/button.component';
 
 @Component({
-  selector: 'app-movimiento-list',
+  selector: 'app-transaction-list',
   standalone: true,
   imports: [CommonModule, TableComponent, ButtonComponent],
   templateUrl: './transaction-list.component.html',
   styleUrls: ['./transaction-list.component.scss'],
 })
-export class MovimientoListComponent implements OnInit {
-  movimientos: MovimientoResponse[] = [];
-  clientes: ClienteResponse[] = [];
-  cuentas: CuentaResponse[] = [];
-  movimientosWithData: any[] = [];
+export class TransactionListComponent implements OnInit {
+  transactions: TransactionResponse[] = [];
+  customers: ClientResponse[] = [];
+  accounts: AccountResponse[] = [];
+  transactionsWithData: any[] = [];
 
   columns: TableColumn[] = [
     { key: 'clientName', label: 'Cliente', sortable: true },
@@ -47,26 +47,36 @@ export class MovimientoListComponent implements OnInit {
     {
       label: 'Ver',
       variant: 'primary',
-      action: (movimiento) => this.viewMovimiento(movimiento),
+      action: (transaction) => {
+        console.log('Acción Ver clickeada para:', transaction);
+        this.viewTransaction(transaction);
+      },
     },
     {
       label: 'Editar',
       variant: 'secondary',
-      action: (movimiento) => this.editMovimiento(movimiento),
+      action: (transaction) => {
+        console.log('Acción Editar clickeada para:', transaction);
+        this.editTransaction(transaction);
+      },
     },
     {
       label: 'Eliminar',
       variant: 'danger',
-      action: (movimiento) => this.deleteMovimiento(movimiento),
+      action: (transaction) => {
+        console.log('Acción Eliminar clickeada para:', transaction);
+        this.deleteTransaction(transaction);
+      },
     },
   ];
 
   constructor(
-    private readonly movimientoService: MovimientoService,
-    private readonly clienteService: ClienteService,
-    private readonly cuentaService: CuentaService,
+    private readonly transactionService: TransactionService,
+    private readonly customerService: CustomerService,
+    private readonly accountService: AccountService,
     private readonly notificationService: NotificationService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -75,15 +85,15 @@ export class MovimientoListComponent implements OnInit {
 
   private loadData(): void {
     forkJoin({
-      movimientos: this.movimientoService.getAllMovimientos(),
-      clientes: this.clienteService.getAllClientes(),
-      cuentas: this.cuentaService.getAllCuentas(),
+      transactions: this.transactionService.getAllTransactions(),
+      customers: this.customerService.getAllCustomers(),
+      accounts: this.accountService.getAllAccounts(),
     }).subscribe({
-      next: ({ movimientos, clientes, cuentas }) => {
-        this.movimientos = movimientos || [];
-        this.clientes = clientes || [];
-        this.cuentas = cuentas || [];
-        this.processMovimientosData();
+      next: ({ transactions, customers, accounts }) => {
+        this.transactions = transactions || [];
+        this.customers = customers || [];
+        this.accounts = accounts || [];
+        this.processTransactionsData();
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los datos');
@@ -92,51 +102,106 @@ export class MovimientoListComponent implements OnInit {
     });
   }
 
-  private processMovimientosData(): void {
-    this.movimientosWithData = this.movimientos.map((movimiento) => {
-      const cliente = this.clientes.find((c) => c.id === movimiento.customerId);
-      const cuenta = this.cuentas.find(
-        (c) => c.accountNumber === movimiento.sourceAccount
+  private processTransactionsData(): void {
+    this.transactionsWithData = this.transactions.map((transaction) => {
+      const customer = this.customers.find(
+        (c) => c.id === transaction.customerId
+      );
+      const account = this.accounts.find(
+        (a) => a.accountNumber === transaction.sourceAccount
       );
 
       return {
-        ...movimiento,
-        clientName: cliente ? cliente.party.name : 'Cliente no encontrado',
-        accountType: cuenta ? cuenta.accountType : 'N/A',
-        formattedAmount: CurrencyUtils.formatCurrency(movimiento.amount),
+        ...transaction,
+        clientName: customer ? customer.party.name : 'Cliente no encontrado',
+        accountType: account ? account.accountType : 'N/A',
+        formattedAmount: CurrencyUtils.formatCurrency(transaction.amount),
         formattedBalance: CurrencyUtils.formatCurrency(
-          movimiento.availableBalance
+          transaction.availableBalance
         ),
-        formattedDate: DateUtils.formatDateTime(movimiento.createdAt || ''),
-        statusText: movimiento.transactionStatus ? 'Activo' : 'Inactivo',
+        formattedDate: DateUtils.formatDateTime(transaction.createdAt || ''),
+        statusText: transaction.transactionStatus ? 'Activo' : 'Inactivo',
       };
     });
   }
 
   navigateToCreate(): void {
-    this.router.navigate(['/movimientos/crear']);
+    console.log('=== INICIO NAVEGACIÓN ===');
+    console.log('Router disponible:', !!this.router);
+    console.log('URL actual:', this.router.url);
+
+    // Probar navegación simple primero
+    console.log('Intentando navegación simple...');
+    this.router
+      .navigate(['/dashboard'])
+      .then((result) => {
+        console.log('Navegación a dashboard:', result);
+        if (result) {
+          console.log('Dashboard navigation OK, trying transactions/create...');
+          setTimeout(() => {
+            this.router
+              .navigate(['/transactions', 'create'])
+              .then((result2) => {
+                console.log('Navegación a transactions/create:', result2);
+              });
+          }, 100);
+        }
+      })
+      .catch((error) => {
+        console.error('Error navegando a dashboard:', error);
+      });
   }
 
-  viewMovimiento(movimiento: MovimientoResponse): void {
-    this.router.navigate(['/movimientos', movimiento.id]);
+  viewTransaction(transaction: TransactionResponse): void {
+    console.log('Navegando a ver transacción:', transaction.id);
+    try {
+      const result = this.router.navigate(['/transactions', transaction.id]);
+      result
+        .then((success) => {
+          console.log('Navegación Ver exitosa:', success);
+        })
+        .catch((error) => {
+          console.error('Error en navegación Ver:', error);
+        });
+    } catch (error) {
+      console.error('Error al intentar navegar a Ver:', error);
+    }
   }
 
-  editMovimiento(movimiento: MovimientoResponse): void {
-    this.router.navigate(['/movimientos', movimiento.id, 'editar']);
+  editTransaction(transaction: TransactionResponse): void {
+    console.log('Navegando a editar transacción:', transaction.id);
+    try {
+      const result = this.router.navigate([
+        '/transactions',
+        transaction.id,
+        'edit',
+      ]);
+      result
+        .then((success) => {
+          console.log('Navegación Editar exitosa:', success);
+        })
+        .catch((error) => {
+          console.error('Error en navegación Editar:', error);
+        });
+    } catch (error) {
+      console.error('Error al intentar navegar a Editar:', error);
+    }
   }
 
-  deleteMovimiento(movimiento: MovimientoResponse): void {
-    if (confirm('¿Está seguro de que desea eliminar este movimiento?')) {
-      this.movimientoService.deleteMovimiento(movimiento.id).subscribe({
+  deleteTransaction(transaction: TransactionResponse): void {
+    if (confirm('¿Está seguro de que desea eliminar esta transacción?')) {
+      this.transactionService.deleteTransaction(transaction.id).subscribe({
         next: () => {
           this.notificationService.showSuccess(
-            'Movimiento eliminado exitosamente'
+            'Transacción eliminada exitosamente'
           );
           this.loadData();
         },
         error: (error) => {
-          this.notificationService.showError('Error al eliminar el movimiento');
-          console.error('Error deleting movimiento:', error);
+          this.notificationService.showError(
+            'Error al eliminar la transacción'
+          );
+          console.error('Error deleting transaction:', error);
         },
       });
     }

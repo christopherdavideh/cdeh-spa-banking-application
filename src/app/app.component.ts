@@ -31,23 +31,23 @@ export class AppComponent {
     },
     {
       label: 'Clientes',
-      route: '/clientes',
+      route: '/customers',
       icon: '👥',
     },
     {
       label: 'Cuentas',
-      route: '/cuentas',
+      route: '/accounts',
       icon: '💳',
     },
     {
-      label: 'Movimientos',
-      route: '/movimientos',
+      label: 'Transacciones',
+      route: '/transactions',
       icon: '💸',
     },
     {
       label: 'Reportes',
-      route: '/reportes',
-      icon: '�',
+      route: '/reports',
+      icon: '📋',
     },
   ];
 

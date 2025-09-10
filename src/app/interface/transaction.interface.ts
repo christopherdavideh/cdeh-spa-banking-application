@@ -1,4 +1,4 @@
-export interface Movimiento {
+export interface TransactionRequest {
   id?: string;
   customerId: string;
   sourceAccount: string;
@@ -10,7 +10,7 @@ export interface Movimiento {
   updatedAt?: string;
 }
 
-export interface MovimientoResponse {
+export interface TransactionResponse {
   id: string;
   customerId: string;
   sourceAccount: string;
@@ -22,7 +22,7 @@ export interface MovimientoResponse {
   updatedAt: string;
 }
 
-export interface MovimientoRequest {
+export interface CreateTransactionRequest {
   customerId: string;
   sourceAccount: string;
   amount: number;

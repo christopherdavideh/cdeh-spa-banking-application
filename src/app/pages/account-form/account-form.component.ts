@@ -8,47 +8,47 @@ import {
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
-  CuentaService,
+  AccountService,
   NotificationService,
-  ClienteService,
+  CustomerService,
 } from '../../services';
-import { Cuenta, ClienteResponse } from '../../interface';
+import { AccountRequest, ClientResponse } from '../../interface';
 import { InputComponent } from '../../components/input/input.component';
 import { ButtonComponent } from '../../components/button/button.component';
 
 @Component({
-  selector: 'app-cuenta-form',
+  selector: 'app-account-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, InputComponent, ButtonComponent],
   templateUrl: './account-form.component.html',
   styleUrls: ['./account-form.component.scss'],
 })
-export class CuentaFormComponent implements OnInit {
-  cuentaForm: FormGroup;
-  clientes: ClienteResponse[] = [];
+export class AccountFormComponent implements OnInit {
+  accountForm: FormGroup;
+  customers: ClientResponse[] = [];
   isEditMode = false;
   isSubmitting = false;
-  cuentaId: string | null = null;
+  accountId: string | null = null;
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly cuentaService: CuentaService,
-    private readonly clienteService: ClienteService,
+    private readonly accountService: AccountService,
+    private readonly customerService: CustomerService,
     private readonly notificationService: NotificationService,
     private readonly router: Router,
     private readonly route: ActivatedRoute
   ) {
-    this.cuentaForm = this.createForm();
+    this.accountForm = this.createForm();
   }
 
   ngOnInit(): void {
-    this.cuentaId = this.route.snapshot.paramMap.get('id');
-    this.isEditMode = !!this.cuentaId;
+    this.accountId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.accountId;
 
-    this.loadClientes();
+    this.loadCustomers();
 
-    if (this.isEditMode && this.cuentaId) {
-      this.loadCuenta(this.cuentaId);
+    if (this.isEditMode && this.accountId) {
+      this.loadAccount(this.accountId);
     }
   }
 
@@ -61,38 +61,38 @@ export class CuentaFormComponent implements OnInit {
     });
   }
 
-  private loadClientes(): void {
-    this.clienteService.getAllClientes().subscribe({
-      next: (clientes) => {
-        this.clientes = clientes.filter((c) => c.customer.status);
+  private loadCustomers(): void {
+    this.customerService.getAllCustomers().subscribe({
+      next: (customers) => {
+        this.customers = customers.filter((c) => c.customer.status);
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los clientes');
-        console.error('Error loading clientes:', error);
+        console.error('Error loading customers:', error);
       },
     });
   }
 
-  private loadCuenta(id: string): void {
-    this.cuentaService.getCuentaById(id).subscribe({
-      next: (cuenta) => {
-        this.cuentaForm.patchValue({
-          customerId: cuenta.customerId,
-          accountType: cuenta.accountType,
-          initialBalance: cuenta.initialBalance,
-          accountStatus: cuenta.accountStatus,
+  private loadAccount(id: string): void {
+    this.accountService.getAccountById(id).subscribe({
+      next: (account) => {
+        this.accountForm.patchValue({
+          customerId: account.customerId,
+          accountType: account.accountType,
+          initialBalance: account.initialBalance,
+          accountStatus: account.accountStatus,
         });
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar la cuenta');
-        console.error('Error loading cuenta:', error);
+        console.error('Error loading account:', error);
         this.goBack();
       },
     });
   }
 
-  getFieldError(fieldName: string): string {
-    const field = this.cuentaForm.get(fieldName);
+  getFieldError(fieldName: string): string | null {
+    const field = this.accountForm.get(fieldName);
     if (field && field.errors && field.touched) {
       if (field.errors['required']) {
         return 'Este campo es requerido';
@@ -105,11 +105,11 @@ export class CuentaFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.cuentaForm.valid) {
+    if (this.accountForm.valid) {
       this.isSubmitting = true;
-      const formValue = this.cuentaForm.value;
+      const formValue = this.accountForm.value;
 
-      const cuentaData: Cuenta = {
+      const accountData: AccountRequest = {
         customerId: formValue.customerId,
         accountType: formValue.accountType,
         initialBalance: formValue.initialBalance,
@@ -117,9 +117,9 @@ export class CuentaFormComponent implements OnInit {
       };
 
       const operation =
-        this.isEditMode && this.cuentaId
-          ? this.cuentaService.updateCuenta(this.cuentaId, cuentaData)
-          : this.cuentaService.createCuenta(cuentaData);
+        this.isEditMode && this.accountId
+          ? this.accountService.updateAccount(this.accountId, accountData)
+          : this.accountService.createAccount(accountData);
 
       operation.subscribe({
         next: () => {
@@ -131,7 +131,7 @@ export class CuentaFormComponent implements OnInit {
         },
         error: (error) => {
           this.notificationService.showError('Error al guardar la cuenta');
-          console.error('Error saving cuenta:', error);
+          console.error('Error saving account:', error);
           this.isSubmitting = false;
         },
       });
@@ -139,6 +139,6 @@ export class CuentaFormComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/cuentas']);
+    this.router.navigate(['/accounts']);
   }
 }

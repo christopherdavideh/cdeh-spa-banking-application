@@ -3,103 +3,96 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/dashboard',
+    redirectTo: '/transactions',
     pathMatch: 'full',
   },
   {
-    path: 'dashboard',
-    loadComponent: () =>
-      import('./pages/dashboard/dashboard.component').then(
-        (m) => m.DashboardComponent
-      ),
-  },
-  {
-    path: 'clientes',
+    path: 'customers',
     children: [
       {
         path: '',
         loadComponent: () =>
           import('./pages/customer-list/customer-list.component').then(
-            (m) => m.ClienteListComponent
+            (m) => m.CustomerListComponent
           ),
       },
       {
-        path: 'crear',
+        path: 'create',
         loadComponent: () =>
           import('./pages/customer-form/customer-form.component').then(
-            (m) => m.ClienteFormComponent
+            (m) => m.CustomerFormComponent
           ),
       },
       {
-        path: ':id/editar',
+        path: ':id/edit',
         loadComponent: () =>
           import('./pages/customer-form/customer-form.component').then(
-            (m) => m.ClienteFormComponent
+            (m) => m.CustomerFormComponent
           ),
       },
     ],
   },
   {
-    path: 'cuentas',
+    path: 'accounts',
     children: [
       {
         path: '',
         loadComponent: () =>
           import('./pages/account-list/account-list.component').then(
-            (m) => m.CuentaListComponent
+            (m) => m.AccountListComponent
           ),
       },
       {
-        path: 'crear',
+        path: 'create',
         loadComponent: () =>
           import('./pages/account-form/account-form.component').then(
-            (m) => m.CuentaFormComponent
+            (m) => m.AccountFormComponent
           ),
       },
       {
-        path: ':id/editar',
+        path: ':id/edit',
         loadComponent: () =>
           import('./pages/account-form/account-form.component').then(
-            (m) => m.CuentaFormComponent
+            (m) => m.AccountFormComponent
           ),
       },
     ],
   },
   {
-    path: 'movimientos',
+    path: 'transactions',
     children: [
       {
         path: '',
         loadComponent: () =>
           import('./pages/transaction-list/transaction-list.component').then(
-            (m) => m.MovimientoListComponent
+            (m) => m.TransactionListComponent
           ),
       },
       {
-        path: 'crear',
+        path: 'create',
         loadComponent: () =>
           import('./pages/transaction-form/transaction-form.component').then(
-            (m) => m.MovimientoFormComponent
+            (m) => m.TransactionFormComponent
           ),
       },
       {
-        path: ':id/editar',
+        path: ':id/edit',
         loadComponent: () =>
           import('./pages/transaction-form/transaction-form.component').then(
-            (m) => m.MovimientoFormComponent
+            (m) => m.TransactionFormComponent
           ),
       },
     ],
   },
   {
-    path: 'reportes',
+    path: 'reports',
     loadComponent: () =>
-      import('./pages/reportes/reportes.component').then(
+      import('./pages/reports/report.component').then(
         (m) => m.ReportesComponent
       ),
   },
   {
     path: '**',
-    redirectTo: '/clientes',
+    redirectTo: '/dashboard',
   },
 ];

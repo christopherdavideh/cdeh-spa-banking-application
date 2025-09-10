@@ -4,7 +4,7 @@
     <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
   </div>
 
-  <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="cliente-form">
+  <form [formGroup]="customerForm" (ngSubmit)="onSubmit()" class="cliente-form">
     <div class="form-section">
       <h3>Datos Personales</h3>
       <div class="form-grid">
@@ -12,14 +12,14 @@
           id="name"
           label="Nombre Completo"
           formControlName="name"
-          [errorMessage]="getFieldError('name')"
+          [errorMessage]="getFieldError('name') || ''"
         ></app-input>
 
         <app-input
           id="identification"
           label="Identificación"
           formControlName="identification"
-          [errorMessage]="getFieldError('identification')"
+          [errorMessage]="getFieldError('identification') || ''"
         ></app-input>
 
         <app-input
@@ -27,7 +27,7 @@
           label="Edad"
           type="number"
           formControlName="age"
-          [errorMessage]="getFieldError('age')"
+          [errorMessage]="getFieldError('age') || ''"
         ></app-input>
 
         <div class="gender-field">
@@ -47,14 +47,14 @@
           label="Teléfono"
           type="tel"
           formControlName="phone"
-          [errorMessage]="getFieldError('phone')"
+          [errorMessage]="getFieldError('phone') || ''"
         ></app-input>
 
         <app-input
           id="address"
           label="Dirección"
           formControlName="address"
-          [errorMessage]="getFieldError('address')"
+          [errorMessage]="getFieldError('address') || ''"
         ></app-input>
       </div>
     </div>
@@ -67,7 +67,7 @@
           label="Contraseña"
           type="password"
           formControlName="password"
-          [errorMessage]="getFieldError('password')"
+          [errorMessage]="getFieldError('password') || ''"
         ></app-input>
 
         <div class="status-field" *ngIf="isEditMode">
@@ -87,7 +87,7 @@
       <app-button
         type="submit"
         variant="success"
-        [disabled]="clienteForm.invalid || isSubmitting"
+        [disabled]="customerForm.invalid || isSubmitting"
       >
         {{
           isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"

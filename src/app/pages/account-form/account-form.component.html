@@ -4,7 +4,7 @@
     <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
   </div>
 
-  <form [formGroup]="cuentaForm" (ngSubmit)="onSubmit()" class="cuenta-form">
+  <form [formGroup]="accountForm" (ngSubmit)="onSubmit()" class="cuenta-form">
     <div class="form-section">
       <h3>Datos de la Cuenta</h3>
       <div class="form-grid">
@@ -16,8 +16,8 @@
             class="form-select"
           >
             <option value="">Seleccionar cliente</option>
-            <option *ngFor="let cliente of clientes" [value]="cliente.id">
-              {{ cliente.party.name }} - {{ cliente.party.identification }}
+            <option *ngFor="let customer of customers" [value]="customer.id">
+              {{ customer.party.name }} - {{ customer.party.identification }}
             </option>
           </select>
           <div *ngIf="getFieldError('customerId')" class="error-message">
@@ -46,7 +46,7 @@
           label="Saldo Inicial"
           type="number"
           formControlName="initialBalance"
-          [errorMessage]="getFieldError('initialBalance')"
+          [errorMessage]="getFieldError('initialBalance') || ''"
         ></app-input>
 
         <div class="status-field" *ngIf="isEditMode">
@@ -70,7 +70,7 @@
       <app-button
         type="submit"
         variant="success"
-        [disabled]="cuentaForm.invalid || isSubmitting"
+        [disabled]="accountForm.invalid || isSubmitting"
       >
         {{
           isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"

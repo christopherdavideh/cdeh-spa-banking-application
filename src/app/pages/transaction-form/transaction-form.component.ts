@@ -9,57 +9,59 @@ import {
 import { Router, ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import {
-  MovimientoService,
+  TransactionService,
   NotificationService,
-  ClienteService,
-  CuentaService,
+  CustomerService,
+  AccountService,
 } from '../../services';
 import {
-  MovimientoRequest,
-  Movimiento,
-  ClienteResponse,
-  CuentaResponse,
+  TransactionRequest,
+  TransactionResponse,
+  CreateTransactionRequest,
+  ClientResponse,
+  AccountResponse,
 } from '../../interface';
 import { InputComponent } from '../../components/input/input.component';
 import { ButtonComponent } from '../../components/button/button.component';
 
 @Component({
-  selector: 'app-movimiento-form',
+  selector: 'app-transaction-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, InputComponent, ButtonComponent],
   templateUrl: './transaction-form.component.html',
   styleUrls: ['./transaction-form.component.scss'],
 })
-export class MovimientoFormComponent implements OnInit {
-  movimientoForm: FormGroup;
-  clientes: ClienteResponse[] = [];
-  cuentas: CuentaResponse[] = [];
-  customerAccounts: CuentaResponse[] = [];
-  selectedAccount: CuentaResponse | null = null;
-  isEditMode = false;
+export class TransactionFormComponent implements OnInit {
+  transactionForm: FormGroup;
+  customers: ClientResponse[] = [];
+  accounts: AccountResponse[] = [];
+  customerAccounts: AccountResponse[] = [];
+  selectedAccount: AccountResponse | null = null;
+  transactionTypes = ['DEPOSITO', 'RETIRO'];
   isSubmitting = false;
-  movimientoId: string | null = null;
+  isEditMode = false;
+  transactionId: string | null = null;
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly movimientoService: MovimientoService,
-    private readonly clienteService: ClienteService,
-    private readonly cuentaService: CuentaService,
+    private readonly transactionService: TransactionService,
+    private readonly customerService: CustomerService,
+    private readonly accountService: AccountService,
     private readonly notificationService: NotificationService,
     private readonly router: Router,
     private readonly route: ActivatedRoute
   ) {
-    this.movimientoForm = this.createForm();
+    this.transactionForm = this.createForm();
   }
 
   ngOnInit(): void {
-    this.movimientoId = this.route.snapshot.paramMap.get('id');
-    this.isEditMode = !!this.movimientoId;
+    this.transactionId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.transactionId;
 
     this.loadInitialData();
 
-    if (this.isEditMode && this.movimientoId) {
-      this.loadMovimiento(this.movimientoId);
+    if (this.isEditMode && this.transactionId) {
+      this.loadTransaction(this.transactionId);
     }
   }
 
@@ -77,12 +79,12 @@ export class MovimientoFormComponent implements OnInit {
 
   private loadInitialData(): void {
     forkJoin({
-      clientes: this.clienteService.getAllClientes(),
-      cuentas: this.cuentaService.getAllCuentas(),
+      customers: this.customerService.getAllCustomers(),
+      accounts: this.accountService.getAllAccounts(),
     }).subscribe({
-      next: ({ clientes, cuentas }) => {
-        this.clientes = clientes.filter((c) => c.customer.status);
-        this.cuentas = cuentas.filter((c) => c.accountStatus);
+      next: ({ customers, accounts }) => {
+        this.customers = customers.filter((c) => c.customer.status);
+        this.accounts = accounts.filter((c) => c.accountStatus);
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los datos');
@@ -91,49 +93,49 @@ export class MovimientoFormComponent implements OnInit {
     });
   }
 
-  private loadMovimiento(id: string): void {
-    this.movimientoService.getMovimientoById(id).subscribe({
-      next: (movimiento) => {
-        this.movimientoForm.patchValue({
-          customerId: movimiento.customerId,
-          sourceAccount: movimiento.sourceAccount,
-          amount: movimiento.amount,
-          transactionStatus: movimiento.transactionStatus,
+  private loadTransaction(id: string): void {
+    this.transactionService.getTransactionById(id).subscribe({
+      next: (transaction) => {
+        this.transactionForm.patchValue({
+          customerId: transaction.customerId,
+          sourceAccount: transaction.sourceAccount,
+          amount: transaction.amount,
+          transactionStatus: transaction.transactionStatus,
         });
         this.onCustomerChange();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar el movimiento');
-        console.error('Error loading movimiento:', error);
+        this.notificationService.showError('Error al cargar la transacción');
+        console.error('Error loading transaction:', error);
         this.goBack();
       },
     });
   }
 
   onCustomerChange(): void {
-    const customerId = this.movimientoForm.get('customerId')?.value;
+    const customerId = this.transactionForm.get('customerId')?.value;
     if (customerId) {
-      this.customerAccounts = this.cuentas.filter(
+      this.customerAccounts = this.accounts.filter(
         (c) => c.customerId === customerId
       );
 
       // Clear account selection if customer changes
-      const currentAccount = this.movimientoForm.get('sourceAccount')?.value;
+      const currentAccount = this.transactionForm.get('sourceAccount')?.value;
       if (
         currentAccount &&
         !this.customerAccounts.find((a) => a.accountNumber === currentAccount)
       ) {
-        this.movimientoForm.get('sourceAccount')?.setValue('');
+        this.transactionForm.get('sourceAccount')?.setValue('');
       }
     } else {
       this.customerAccounts = [];
-      this.movimientoForm.get('sourceAccount')?.setValue('');
+      this.transactionForm.get('sourceAccount')?.setValue('');
     }
     this.updateSelectedAccount();
   }
 
   private updateSelectedAccount(): void {
-    const accountNumber = this.movimientoForm.get('sourceAccount')?.value;
+    const accountNumber = this.transactionForm.get('sourceAccount')?.value;
     this.selectedAccount =
       this.customerAccounts.find((a) => a.accountNumber === accountNumber) ||
       null;
@@ -147,7 +149,7 @@ export class MovimientoFormComponent implements OnInit {
   }
 
   getFieldError(fieldName: string): string {
-    const field = this.movimientoForm.get(fieldName);
+    const field = this.transactionForm.get(fieldName);
     if (field && field.errors && field.touched) {
       if (field.errors['required']) {
         return 'Este campo es requerido';
@@ -160,60 +162,64 @@ export class MovimientoFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.movimientoForm.valid) {
+    if (this.transactionForm.valid) {
       this.isSubmitting = true;
-      const formValue = this.movimientoForm.value;
+      const formValue = this.transactionForm.value;
 
       if (this.isEditMode) {
-        const movimientoData: Movimiento = {
+        const transactionData: TransactionRequest = {
           customerId: formValue.customerId,
           sourceAccount: formValue.sourceAccount,
           amount: parseFloat(formValue.amount),
           transactionStatus: formValue.transactionStatus,
         };
 
-        this.movimientoService
-          .updateMovimiento(this.movimientoId!, movimientoData)
+        this.transactionService
+          .updateTransaction(this.transactionId!, transactionData)
           .subscribe({
             next: () => {
               this.notificationService.showSuccess(
-                'Movimiento actualizado exitosamente'
+                'Transacción actualizada exitosamente'
               );
               this.goBack();
             },
             error: (error) => {
               this.notificationService.showError(
-                'Error al actualizar el movimiento'
+                'Error al actualizar la transacción'
               );
-              console.error('Error updating movimiento:', error);
+              console.error('Error updating transaction:', error);
               this.isSubmitting = false;
             },
           });
       } else {
-        const movimientoRequest: MovimientoRequest = {
+        const transactionRequest: CreateTransactionRequest = {
           customerId: formValue.customerId,
           sourceAccount: formValue.sourceAccount,
           amount: parseFloat(formValue.amount),
         };
 
-        this.movimientoService.createMovimiento(movimientoRequest).subscribe({
-          next: () => {
-            this.notificationService.showSuccess(
-              'Movimiento creado exitosamente'
-            );
-            this.goBack();
-          },
-          error: (error) => {
-            this.notificationService.showError('Error al crear el movimiento');
-            console.error('Error creating movimiento:', error);
-            this.isSubmitting = false;
-          },
-        });
+        this.transactionService
+          .createTransaction(transactionRequest)
+          .subscribe({
+            next: () => {
+              this.notificationService.showSuccess(
+                'Transacción creada exitosamente'
+              );
+              this.goBack();
+            },
+            error: (error) => {
+              this.notificationService.showError(
+                'Error al crear la transacción'
+              );
+              console.error('Error creating transaction:', error);
+              this.isSubmitting = false;
+            },
+          });
       }
     }
   }
 
   goBack(): void {
-    this.router.navigate(['/movimientos']);
+    this.router.navigate(['/transactions']);
   }
 }

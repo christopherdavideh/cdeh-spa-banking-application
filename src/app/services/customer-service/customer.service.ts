@@ -1,34 +1,37 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Cliente, ClienteResponse } from '../../interface';
+import { ClientRequest, ClientResponse } from '../../interface';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ClienteService {
+export class CustomerService {
   private readonly baseUrl = `${environment.apiUrl}/clientes`;
 
   constructor(private readonly http: HttpClient) {}
 
-  getAllClientes(): Observable<ClienteResponse[]> {
-    return this.http.get<ClienteResponse[]>(this.baseUrl);
+  getAllCustomers(): Observable<ClientResponse[]> {
+    return this.http.get<ClientResponse[]>(this.baseUrl);
   }
 
-  getClienteById(id: string): Observable<ClienteResponse> {
-    return this.http.get<ClienteResponse>(`${this.baseUrl}/${id}`);
+  getCustomerById(id: string): Observable<ClientResponse> {
+    return this.http.get<ClientResponse>(`${this.baseUrl}/${id}`);
   }
 
-  createCliente(cliente: Cliente): Observable<ClienteResponse> {
-    return this.http.post<ClienteResponse>(this.baseUrl, cliente);
+  createCustomer(customer: ClientRequest): Observable<ClientResponse> {
+    return this.http.post<ClientResponse>(this.baseUrl, customer);
   }
 
-  updateCliente(id: string, cliente: Cliente): Observable<ClienteResponse> {
-    return this.http.put<ClienteResponse>(`${this.baseUrl}/${id}`, cliente);
+  updateCustomer(
+    id: string,
+    customer: ClientRequest
+  ): Observable<ClientResponse> {
+    return this.http.put<ClientResponse>(`${this.baseUrl}/${id}`, customer);
   }
 
-  deleteCliente(id: string): Observable<void> {
+  deleteCustomer(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

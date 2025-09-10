@@ -1,13 +1,13 @@
-<div class="movimiento-list-container">
+<div class="transaction-list-container">
   <div class="page-header">
-    <h2>Gestión de Movimientos</h2>
+    <h2>Gestión de Transacciones</h2>
     <app-button variant="primary" (clicked)="navigateToCreate()">
-      + Nuevo Movimiento
+      + Nueva Transacción
     </app-button>
   </div>
 
   <app-table
-    [data]="movimientosWithData"
+    [data]="transactionsWithData"
     [columns]="columns"
     [actions]="actions"
     [searchable]="true"

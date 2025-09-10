@@ -12,13 +12,13 @@ export interface Customer {
   status?: boolean;
 }
 
-export interface Cliente {
+export interface ClientRequest {
   id?: string;
   party: Party;
   customer: Customer;
 }
 
-export interface ClienteResponse {
+export interface ClientResponse {
   id: string;
   party: Party;
   customer: Customer;
