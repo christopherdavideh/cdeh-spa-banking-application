@@ -1,0 +1,81 @@
+<div class="cuenta-form-container">
+  <div class="page-header">
+    <h2>{{ isEditMode ? "Editar Cuenta" : "Crear Cuenta" }}</h2>
+    <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
+  </div>
+
+  <form [formGroup]="cuentaForm" (ngSubmit)="onSubmit()" class="cuenta-form">
+    <div class="form-section">
+      <h3>Datos de la Cuenta</h3>
+      <div class="form-grid">
+        <div class="customer-field">
+          <label for="customerId">Cliente</label>
+          <select
+            id="customerId"
+            formControlName="customerId"
+            class="form-select"
+          >
+            <option value="">Seleccionar cliente</option>
+            <option *ngFor="let cliente of clientes" [value]="cliente.id">
+              {{ cliente.party.name }} - {{ cliente.party.identification }}
+            </option>
+          </select>
+          <div *ngIf="getFieldError('customerId')" class="error-message">
+            {{ getFieldError("customerId") }}
+          </div>
+        </div>
+
+        <div class="account-type-field">
+          <label for="accountType">Tipo de Cuenta</label>
+          <select
+            id="accountType"
+            formControlName="accountType"
+            class="form-select"
+          >
+            <option value="">Seleccionar tipo</option>
+            <option value="AHORRO">Ahorro</option>
+            <option value="CORRIENTE">Corriente</option>
+          </select>
+          <div *ngIf="getFieldError('accountType')" class="error-message">
+            {{ getFieldError("accountType") }}
+          </div>
+        </div>
+
+        <app-input
+          id="initialBalance"
+          label="Saldo Inicial"
+          type="number"
+          formControlName="initialBalance"
+          [errorMessage]="getFieldError('initialBalance')"
+        ></app-input>
+
+        <div class="status-field" *ngIf="isEditMode">
+          <label for="accountStatus">Estado</label>
+          <select
+            id="accountStatus"
+            formControlName="accountStatus"
+            class="form-select"
+          >
+            <option [value]="true">Activa</option>
+            <option [value]="false">Inactiva</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <app-button type="button" variant="secondary" (clicked)="goBack()">
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="success"
+        [disabled]="cuentaForm.invalid || isSubmitting"
+      >
+        {{
+          isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"
+        }}
+      </app-button>
+    </div>
+  </form>
+</div>

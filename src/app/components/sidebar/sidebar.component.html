@@ -1,0 +1,48 @@
+<aside [class]="sidebarClasses">
+  <div class="sidebar-header">
+    <div class="bank-logo">
+      <div class="logo-icon"></div>
+      <span class="bank-name"></span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of items" class="nav-item">
+        <a
+          *ngIf="item.route; else noRoute"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          class="nav-link"
+          (click)="onItemClick(item)"
+        >
+          <span *ngIf="item.icon" class="nav-icon">{{ item.icon }}</span>
+          <span [class.hidden]="collapsed" class="nav-label">{{
+            item.label
+          }}</span>
+        </a>
+
+        <ng-template #noRoute>
+          <div class="nav-link" (click)="onItemClick(item)">
+            <span *ngIf="item.icon" class="nav-icon">{{ item.icon }}</span>
+            <span [class.hidden]="collapsed" class="nav-label">{{
+              item.label
+            }}</span>
+          </div>
+        </ng-template>
+
+        <ul *ngIf="item.children && !collapsed" class="nav-submenu">
+          <li *ngFor="let child of item.children" class="nav-subitem">
+            <a
+              [routerLink]="child.route"
+              routerLinkActive="active"
+              class="nav-sublink"
+            >
+              {{ child.label }}
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</aside>

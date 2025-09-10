@@ -1,0 +1,71 @@
+<div class="table-container">
+  <div *ngIf="searchable" class="table-search">
+    <input
+      type="text"
+      placeholder="Buscar..."
+      class="search-input"
+      [(ngModel)]="searchTerm"
+      (input)="onSearch()"
+    />
+  </div>
+
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th
+            *ngFor="let column of columns"
+            [style.width]="column.width"
+            [class.sortable]="column.sortable"
+            (click)="onSort(column)"
+          >
+            {{ column.label }}
+            <span
+              *ngIf="column.sortable && sortColumn === column.key"
+              class="sort-icon"
+            >
+              {{ sortDirection === "asc" ? "↑" : "↓" }}
+            </span>
+          </th>
+          <th *ngIf="actions?.length" class="actions-column">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let item of filteredData; trackBy: trackByFn"
+          [class.selected]="isSelected(item)"
+        >
+          <td *ngFor="let column of columns">
+            <ng-container *ngIf="!customTemplate; else customCell">
+              {{ getNestedProperty(item, column.key) }}
+            </ng-container>
+            <ng-template #customCell>
+              <ng-container
+                *ngTemplateOutlet="
+                  customTemplate;
+                  context: { $implicit: item, column: column }
+                "
+              ></ng-container>
+            </ng-template>
+          </td>
+          <td *ngIf="actions?.length" class="actions-cell">
+            <div class="actions-buttons">
+              <button
+                *ngFor="let action of actions"
+                [class]="'btn btn-sm btn-' + (action.variant || 'primary')"
+                (click)="action.action(item)"
+              >
+                {{ action.label }}
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredData.length === 0">
+          <td [attr.colspan]="totalColumns" class="empty-state">
+            No se encontraron datos
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

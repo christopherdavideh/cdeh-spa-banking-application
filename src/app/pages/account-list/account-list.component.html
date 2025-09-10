@@ -1,0 +1,15 @@
+<div class="cuenta-list-container">
+  <div class="page-header">
+    <h2>Gestión de Cuentas</h2>
+    <app-button variant="primary" (clicked)="navigateToCreate()">
+      + Nueva Cuenta
+    </app-button>
+  </div>
+
+  <app-table
+    [data]="cuentasWithClientData"
+    [columns]="columns"
+    [actions]="actions"
+    [searchable]="true"
+  ></app-table>
+</div>

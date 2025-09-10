@@ -1,0 +1,105 @@
+<div class="movimiento-form-container">
+  <div class="page-header">
+    <h2>{{ isEditMode ? "Editar Movimiento" : "Crear Movimiento" }}</h2>
+    <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
+  </div>
+
+  <form
+    [formGroup]="movimientoForm"
+    (ngSubmit)="onSubmit()"
+    class="movimiento-form"
+  >
+    <div class="form-section">
+      <h3>Datos del Movimiento</h3>
+      <div class="form-grid">
+        <div class="customer-field">
+          <label for="customerId">Cliente</label>
+          <select
+            id="customerId"
+            formControlName="customerId"
+            class="form-select"
+            (change)="onCustomerChange()"
+          >
+            <option value="">Seleccionar cliente</option>
+            <option *ngFor="let cliente of clientes" [value]="cliente.id">
+              {{ cliente.party.name }} - {{ cliente.party.identification }}
+            </option>
+          </select>
+          <div *ngIf="getFieldError('customerId')" class="error-message">
+            {{ getFieldError("customerId") }}
+          </div>
+        </div>
+
+        <div class="account-field">
+          <label for="sourceAccount">Cuenta</label>
+          <select
+            id="sourceAccount"
+            formControlName="sourceAccount"
+            class="form-select"
+          >
+            <option value="">Seleccionar cuenta</option>
+            <option
+              *ngFor="let cuenta of customerAccounts"
+              [value]="cuenta.accountNumber"
+            >
+              {{ cuenta.accountNumber }} - {{ cuenta.accountType }} ({{
+                formatCurrency(cuenta.initialBalance)
+              }})
+            </option>
+          </select>
+          <div *ngIf="getFieldError('sourceAccount')" class="error-message">
+            {{ getFieldError("sourceAccount") }}
+          </div>
+        </div>
+
+        <app-input
+          id="amount"
+          label="Monto"
+          type="number"
+          formControlName="amount"
+          placeholder="Positivo para depósito, negativo para retiro"
+          [errorMessage]="getFieldError('amount')"
+        ></app-input>
+
+        <div class="status-field" *ngIf="isEditMode">
+          <label for="transactionStatus">Estado</label>
+          <select
+            id="transactionStatus"
+            formControlName="transactionStatus"
+            class="form-select"
+          >
+            <option [value]="true">Activo</option>
+            <option [value]="false">Inactivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="balance-info" *ngIf="selectedAccount">
+        <div class="info-card">
+          <h4>Información de la Cuenta</h4>
+          <p><strong>Número:</strong> {{ selectedAccount.accountNumber }}</p>
+          <p><strong>Tipo:</strong> {{ selectedAccount.accountType }}</p>
+          <p>
+            <strong>Saldo Actual:</strong>
+            {{ formatCurrency(selectedAccount.initialBalance) }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <app-button type="button" variant="secondary" (clicked)="goBack()">
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="success"
+        [disabled]="movimientoForm.invalid || isSubmitting"
+      >
+        {{
+          isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"
+        }}
+      </app-button>
+    </div>
+  </form>
+</div>

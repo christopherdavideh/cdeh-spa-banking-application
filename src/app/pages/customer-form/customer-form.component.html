@@ -1,0 +1,98 @@
+<div class="cliente-form-container">
+  <div class="page-header">
+    <h2>{{ isEditMode ? "Editar Cliente" : "Crear Cliente" }}</h2>
+    <app-button variant="secondary" (clicked)="goBack()"> ← Volver </app-button>
+  </div>
+
+  <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="cliente-form">
+    <div class="form-section">
+      <h3>Datos Personales</h3>
+      <div class="form-grid">
+        <app-input
+          id="name"
+          label="Nombre Completo"
+          formControlName="name"
+          [errorMessage]="getFieldError('name')"
+        ></app-input>
+
+        <app-input
+          id="identification"
+          label="Identificación"
+          formControlName="identification"
+          [errorMessage]="getFieldError('identification')"
+        ></app-input>
+
+        <app-input
+          id="age"
+          label="Edad"
+          type="number"
+          formControlName="age"
+          [errorMessage]="getFieldError('age')"
+        ></app-input>
+
+        <div class="gender-field">
+          <label for="gender">Género</label>
+          <select id="gender" formControlName="gender" class="form-select">
+            <option value="">Seleccionar</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+          <div *ngIf="getFieldError('gender')" class="error-message">
+            {{ getFieldError("gender") }}
+          </div>
+        </div>
+
+        <app-input
+          id="phone"
+          label="Teléfono"
+          type="tel"
+          formControlName="phone"
+          [errorMessage]="getFieldError('phone')"
+        ></app-input>
+
+        <app-input
+          id="address"
+          label="Dirección"
+          formControlName="address"
+          [errorMessage]="getFieldError('address')"
+        ></app-input>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Datos de Cliente</h3>
+      <div class="form-grid">
+        <app-input
+          id="password"
+          label="Contraseña"
+          type="password"
+          formControlName="password"
+          [errorMessage]="getFieldError('password')"
+        ></app-input>
+
+        <div class="status-field" *ngIf="isEditMode">
+          <label for="status">Estado</label>
+          <select id="status" formControlName="status" class="form-select">
+            <option [value]="true">Activo</option>
+            <option [value]="false">Inactivo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <app-button type="button" variant="secondary" (clicked)="goBack()">
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="success"
+        [disabled]="clienteForm.invalid || isSubmitting"
+      >
+        {{
+          isSubmitting ? "Guardando..." : isEditMode ? "Actualizar" : "Crear"
+        }}
+      </app-button>
+    </div>
+  </form>
+</div>

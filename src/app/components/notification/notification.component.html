@@ -1,0 +1,7 @@
+<div *ngIf="notification" [class]="notificationClasses" class="notification">
+  <div class="notification-content">
+    <span class="notification-icon">{{ getIcon() }}</span>
+    <span class="notification-message">{{ notification.message }}</span>
+    <button class="notification-close" (click)="close()">×</button>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<div *ngIf="isOpen" class="modal-overlay" (click)="onOverlayClick($event)">
+  <div class="modal-container" [class]="'modal-' + size" #modalContainer>
+    <div class="modal-header" *ngIf="title || closable">
+      <h3 *ngIf="title" class="modal-title">{{ title }}</h3>
+      <button *ngIf="closable" class="modal-close" (click)="close()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    <div class="modal-footer" *ngIf="showFooter">
+      <ng-content select="[slot=footer]"></ng-content>
+    </div>
+  </div>
+</div>

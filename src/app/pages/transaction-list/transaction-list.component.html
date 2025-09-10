@@ -1,0 +1,15 @@
+<div class="movimiento-list-container">
+  <div class="page-header">
+    <h2>Gestión de Movimientos</h2>
+    <app-button variant="primary" (clicked)="navigateToCreate()">
+      + Nuevo Movimiento
+    </app-button>
+  </div>
+
+  <app-table
+    [data]="movimientosWithData"
+    [columns]="columns"
+    [actions]="actions"
+    [searchable]="true"
+  ></app-table>
+</div>

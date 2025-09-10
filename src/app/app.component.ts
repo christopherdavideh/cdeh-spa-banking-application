@@ -1,13 +1,57 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import {
+  SidebarComponent,
+  SidebarItem,
+} from './components/sidebar/sidebar.component';
+import { NotificationComponent } from './components/notification/notification.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    SidebarComponent,
+    NotificationComponent,
+  ],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
   title = 'cdeh-spa-banking-application';
+  sidebarCollapsed = false;
+
+  sidebarItems: SidebarItem[] = [
+    {
+      label: 'Dashboard',
+      route: '/dashboard',
+      icon: '📊',
+    },
+    {
+      label: 'Clientes',
+      route: '/clientes',
+      icon: '👥',
+    },
+    {
+      label: 'Cuentas',
+      route: '/cuentas',
+      icon: '💳',
+    },
+    {
+      label: 'Movimientos',
+      route: '/movimientos',
+      icon: '💸',
+    },
+    {
+      label: 'Reportes',
+      route: '/reportes',
+      icon: '�',
+    },
+  ];
+
+  onSidebarToggle(collapsed: boolean): void {
+    this.sidebarCollapsed = collapsed;
+  }
 }

@@ -1,0 +1,52 @@
+<div class="dashboard">
+  <div class="welcome-section">
+    <h1>🏦 Bienvenido al Sistema Bancario</h1>
+    <p>Gestiona clientes, cuentas y movimientos de manera eficiente</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>Clientes</h3>
+        <p>Gestionar información de clientes</p>
+        <app-button variant="primary" (clicked)="navigateTo('/clientes')">
+          Ver Clientes
+        </app-button>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💳</div>
+      <div class="stat-content">
+        <h3>Cuentas</h3>
+        <p>Administrar cuentas bancarias</p>
+        <app-button variant="primary" (clicked)="navigateTo('/cuentas')">
+          Ver Cuentas
+        </app-button>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💸</div>
+      <div class="stat-content">
+        <h3>Movimientos</h3>
+        <p>Registrar transacciones</p>
+        <app-button variant="primary" (clicked)="navigateTo('/movimientos')">
+          Ver Movimientos
+        </app-button>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <h3>Reportes</h3>
+        <p>Generar reportes y estadísticas</p>
+        <app-button variant="primary" (clicked)="navigateTo('/reportes')">
+          Ver Reportes
+        </app-button>
+      </div>
+    </div>
+  </div>
+</div>
