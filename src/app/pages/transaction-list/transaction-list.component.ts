@@ -49,7 +49,6 @@ export class TransactionListComponent implements OnInit {
       label: 'Editar',
       variant: 'secondary',
       action: (transaction) => {
-        console.log('Acción Editar clickeada para:', transaction);
         this.editTransaction(transaction);
       },
     },
@@ -89,7 +88,6 @@ export class TransactionListComponent implements OnInit {
         this.notificationService.showError(
           `Error al cargar los datos: ${error.error.message || error.message}`
         );
-        console.error('Error loading data:', error);
       },
     });
   }
@@ -109,22 +107,7 @@ export class TransactionListComponent implements OnInit {
   }
 
   editTransaction(transaction: TransactionResponse): void {
-    try {
-      const result = this.router.navigate([
-        '/transactions',
-        transaction.transactionId,
-        'edit',
-      ]);
-      result
-        .then((success) => {
-          console.log('Navegación Editar exitosa:', success);
-        })
-        .catch((error) => {
-          console.error('Error en navegación Editar:', error);
-        });
-    } catch (error) {
-      console.error('Error al intentar navegar a Editar:', error);
-    }
+    this.router.navigate(['/transactions', transaction.transactionId, 'edit']);
   }
 
   navigateToCreate(): void {
