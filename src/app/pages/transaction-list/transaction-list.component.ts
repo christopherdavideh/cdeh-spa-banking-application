@@ -127,6 +127,10 @@ export class TransactionListComponent implements OnInit {
     }
   }
 
+  navigateToCreate(): void {
+    const result = this.router.navigate(['/transactions', 'create']);
+  }
+
   deleteTransaction(transaction: TransactionResponse): void {
     if (confirm('¿Está seguro de que desea eliminar esta transacción?')) {
       this.transactionService
