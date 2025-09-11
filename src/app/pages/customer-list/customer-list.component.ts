@@ -103,8 +103,11 @@ export class CustomerListComponent implements OnInit {
           this.loadCustomers();
         },
         error: (error) => {
-          this.notificationService.showError('Error al eliminar el cliente');
-          console.error('Error deleting customer:', error);
+          this.notificationService.showError(
+            `Error al eliminar el cliente: ${
+              error.error.message || error.message
+            }`
+          );
         },
       });
     }
