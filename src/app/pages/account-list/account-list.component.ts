@@ -20,7 +20,7 @@ import { CurrencyUtils } from '../../utils';
 })
 export class AccountListComponent implements OnInit {
   accounts: AccountResponse[] = [];
-  cuentasWithClientData: any[] = [];
+  processedAccountData: any[] = [];
 
   columns: TableColumn[] = [
     { key: 'accountNumber', label: 'Número de Cuenta', sortable: true },
@@ -57,16 +57,18 @@ export class AccountListComponent implements OnInit {
     this.accountService.getAllAccounts().subscribe({
       next: (accounts) => {
         this.accounts = accounts || [];
-        this.processCuentasData();
+        this.processAccountData();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los datos');
+        this.notificationService.showError(
+          `Error al cargar los datos: ${error.error.message || error.message}`
+        );
       },
     });
   }
 
-  private processCuentasData(): void {
-    this.cuentasWithClientData = this.accounts.map((account) => {
+  private processAccountData(): void {
+    this.processedAccountData = this.accounts.map((account) => {
       const processedAccount = {
         ...account,
         formattedBalance: CurrencyUtils.formatCurrency(account.initialBalance),
@@ -100,8 +102,11 @@ export class AccountListComponent implements OnInit {
           this.loadData();
         },
         error: (error) => {
-          this.notificationService.showError('Error al eliminar la cuenta');
-          console.error('Error deleting cuenta:', error);
+          this.notificationService.showError(
+            `Error al eliminar la cuenta: ${
+              error.error.message || error.message
+            }`
+          );
         },
       });
     }

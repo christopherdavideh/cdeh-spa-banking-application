@@ -25,7 +25,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 export class InputComponent implements ControlValueAccessor {
   @Input() id = '';
   @Input() label = '';
-  @Input() type: 'text' | 'email' | 'password' | 'number' | 'tel' = 'text';
+  @Input() type: 'text' | 'email' | 'password' | 'number' | 'tel' | 'date' =
+    'text';
   @Input() placeholder = '';
   @Input() disabled = false;
   @Input() size: 'sm' | 'md' | 'lg' = 'md';

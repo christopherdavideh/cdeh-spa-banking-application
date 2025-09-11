@@ -56,6 +56,7 @@ export class AccountFormComponent implements OnInit {
     return this.fb.group({
       customerId: ['', Validators.required],
       accountType: ['', Validators.required],
+      accountNumber: [''],
       initialBalance: [0, [Validators.required, Validators.min(0)]],
       accountStatus: [true],
     });
@@ -65,11 +66,13 @@ export class AccountFormComponent implements OnInit {
     this.customerService.getAllCustomers().subscribe({
       next: (customers) => {
         this.customers = customers.filter((c) => c.status);
-        console.log(this.customers);
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los clientes');
-        console.error('Error loading customers:', error);
+        this.notificationService.showError(
+          `Error al cargar los clientes: ${
+            error.error.message || error.message
+          }`
+        );
       },
     });
   }
@@ -79,14 +82,16 @@ export class AccountFormComponent implements OnInit {
       next: (account) => {
         this.accountForm.patchValue({
           customerId: account.customerId,
+          accountNumber: account.accountNumber,
           accountType: account.accountType,
           initialBalance: account.initialBalance,
           accountStatus: account.accountStatus,
         });
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar la cuenta');
-        console.error('Error loading account:', error);
+        this.notificationService.showError(
+          `Error al cargar la cuenta: ${error.error.message || error.message}`
+        );
         this.goBack();
       },
     });
@@ -112,11 +117,11 @@ export class AccountFormComponent implements OnInit {
 
       const accountData: AccountRequest = {
         customerId: formValue.customerId,
+        accountNumber: this.isEditMode ? formValue.accountNumber : undefined,
         accountType: formValue.accountType,
         initialBalance: formValue.initialBalance,
         accountStatus: formValue.accountStatus,
       };
-
       const operation =
         this.isEditMode && this.accountId
           ? this.accountService.updateAccount(this.accountId, accountData)
@@ -131,8 +136,11 @@ export class AccountFormComponent implements OnInit {
           this.goBack();
         },
         error: (error) => {
-          this.notificationService.showError('Error al guardar la cuenta');
-          console.error('Error saving account:', error);
+          this.notificationService.showError(
+            `Error al guardar la cuenta: ${
+              error.error.message || error.message
+            }`
+          );
           this.isSubmitting = false;
         },
       });

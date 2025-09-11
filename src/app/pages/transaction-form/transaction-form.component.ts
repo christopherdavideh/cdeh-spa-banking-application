@@ -87,8 +87,9 @@ export class TransactionFormComponent implements OnInit {
         this.accounts = accounts.filter((c) => c.accountStatus);
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los datos');
-        console.error('Error loading data:', error);
+        this.notificationService.showError(
+          `Error al cargar los datos: ${error.error.message || error.message}`
+        );
       },
     });
   }
@@ -105,8 +106,11 @@ export class TransactionFormComponent implements OnInit {
         this.onCustomerChange();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar la transacción');
-        console.error('Error loading transaction:', error);
+        this.notificationService.showError(
+          `Error al cargar la transacción: ${
+            error.error.message || error.message
+          }`
+        );
         this.goBack();
       },
     });
@@ -119,7 +123,6 @@ export class TransactionFormComponent implements OnInit {
         (c) => c.customerId === customerId
       );
 
-      // Clear account selection if customer changes
       const currentAccount = this.transactionForm.get('sourceAccount')?.value;
       if (
         currentAccount &&
@@ -185,9 +188,10 @@ export class TransactionFormComponent implements OnInit {
             },
             error: (error) => {
               this.notificationService.showError(
-                'Error al actualizar la transacción'
+                `Error al actualizar la transacción: ${
+                  error.error.message || error.message
+                }`
               );
-              console.error('Error updating transaction:', error);
               this.isSubmitting = false;
             },
           });
@@ -209,9 +213,10 @@ export class TransactionFormComponent implements OnInit {
             },
             error: (error) => {
               this.notificationService.showError(
-                'Error al crear la transacción'
+                `Error al crear la transacción: ${
+                  error.error.message || error.message
+                }`
               );
-              console.error('Error creating transaction:', error);
               this.isSubmitting = false;
             },
           });

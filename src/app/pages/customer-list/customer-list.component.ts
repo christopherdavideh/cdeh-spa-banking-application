@@ -19,12 +19,13 @@ import { ButtonComponent } from '../../components/button/button.component';
 })
 export class CustomerListComponent implements OnInit {
   customers: ClientResponse[] = [];
+  processedCustomerData: any[] = [];
   columns: TableColumn[] = [
     { key: 'party.name', label: 'Nombre', sortable: true },
     { key: 'party.identification', label: 'Identificación', sortable: true },
     { key: 'party.phone', label: 'Teléfono' },
     { key: 'party.address', label: 'Dirección' },
-    { key: 'customer.status', label: 'Estado', sortable: true },
+    { key: 'clientStatusText', label: 'Estado', sortable: true },
   ];
 
   actions: TableAction[] = [
@@ -54,11 +55,25 @@ export class CustomerListComponent implements OnInit {
     this.customerService.getAllCustomers().subscribe({
       next: (customers) => {
         this.customers = customers;
+        this.processCustomerData();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los clientes');
-        console.error('Error loading customers:', error);
+        this.notificationService.showError(
+          `Error al cargar los clientes: ${
+            error.error.message || error.message
+          }`
+        );
       },
+    });
+  }
+
+  private processCustomerData(): void {
+    this.processedCustomerData = this.customers.map((customer) => {
+      const processedCustomer = {
+        ...customer,
+        clientStatusText: customer.status ? 'Activo' : 'Inactivo',
+      };
+      return processedCustomer;
     });
   }
 

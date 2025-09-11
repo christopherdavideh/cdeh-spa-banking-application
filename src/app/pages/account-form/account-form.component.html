@@ -16,7 +16,10 @@
             class="form-select"
           >
             <option value="">Seleccionar cliente</option>
-            <option *ngFor="let customer of customers" [value]="customer.id">
+            <option
+              *ngFor="let customer of customers"
+              [value]="customer.customerId"
+            >
               {{ customer.party.name }} - {{ customer.party.identification }}
             </option>
           </select>
@@ -24,6 +27,14 @@
             {{ getFieldError("customerId") }}
           </div>
         </div>
+
+        <app-input
+          id="accountNumber"
+          label="Cuenta N°"
+          type="text"
+          formControlName="accountNumber"
+          [errorMessage]="getFieldError('accountNumber') || ''"
+        ></app-input>
 
         <div class="account-type-field">
           <label for="accountType">Tipo de Cuenta</label>

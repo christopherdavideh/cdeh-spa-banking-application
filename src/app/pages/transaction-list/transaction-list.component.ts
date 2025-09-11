@@ -57,7 +57,6 @@ export class TransactionListComponent implements OnInit {
       label: 'Eliminar',
       variant: 'danger',
       action: (transaction) => {
-        console.log('Acción Eliminar clickeada para:', transaction);
         this.deleteTransaction(transaction);
       },
     },
@@ -83,12 +82,13 @@ export class TransactionListComponent implements OnInit {
       accounts: this.accountService.getAllAccounts(),
     }).subscribe({
       next: ({ transactions }) => {
-        console.log('Datos cargados:', { transactions });
         this.transactions = transactions || [];
         this.processTransactionsData();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los datos');
+        this.notificationService.showError(
+          `Error al cargar los datos: ${error.error.message || error.message}`
+        );
         console.error('Error loading data:', error);
       },
     });
@@ -108,54 +108,7 @@ export class TransactionListComponent implements OnInit {
     });
   }
 
-  navigateToCreate(): void {
-    console.log('=== INICIO NAVEGACIÓN ===');
-    console.log('Router disponible:', !!this.router);
-    console.log('URL actual:', this.router.url);
-
-    // Probar navegación simple primero
-    console.log('Intentando navegación simple...');
-    this.router
-      .navigate(['/dashboard'])
-      .then((result) => {
-        console.log('Navegación a dashboard:', result);
-        if (result) {
-          console.log('Dashboard navigation OK, trying transactions/create...');
-          setTimeout(() => {
-            this.router
-              .navigate(['/transactions', 'create'])
-              .then((result2) => {
-                console.log('Navegación a transactions/create:', result2);
-              });
-          }, 100);
-        }
-      })
-      .catch((error) => {
-        console.error('Error navegando a dashboard:', error);
-      });
-  }
-
-  viewTransaction(transaction: TransactionResponse): void {
-    console.log('Navegando a ver transacción:', transaction.transactionId);
-    try {
-      const result = this.router.navigate([
-        '/transactions',
-        transaction.transactionId,
-      ]);
-      result
-        .then((success) => {
-          console.log('Navegación Ver exitosa:', success);
-        })
-        .catch((error) => {
-          console.error('Error en navegación Ver:', error);
-        });
-    } catch (error) {
-      console.error('Error al intentar navegar a Ver:', error);
-    }
-  }
-
   editTransaction(transaction: TransactionResponse): void {
-    console.log('Navegando a editar transacción:', transaction.transactionId);
     try {
       const result = this.router.navigate([
         '/transactions',
@@ -187,9 +140,10 @@ export class TransactionListComponent implements OnInit {
           },
           error: (error) => {
             this.notificationService.showError(
-              'Error al eliminar la transacción'
+              `Error al eliminar la transacción: ${
+                error.error.message || error.message
+              }`
             );
-            console.error('Error deleting transaction:', error);
           },
         });
     }

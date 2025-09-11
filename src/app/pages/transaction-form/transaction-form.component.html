@@ -21,7 +21,10 @@
             (change)="onCustomerChange()"
           >
             <option value="">Seleccionar cliente</option>
-            <option *ngFor="let customer of customers" [value]="customer.id">
+            <option
+              *ngFor="let customer of customers"
+              [value]="customer.customerId"
+            >
               {{ customer.party.name }} - {{ customer.party.identification }}
             </option>
           </select>

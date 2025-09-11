@@ -44,14 +44,14 @@
         <app-input
           id="startDate"
           label="Fecha Inicio"
-          type="text"
+          type="date"
           formControlName="startDate"
         ></app-input>
 
         <app-input
           id="endDate"
           label="Fecha Fin"
-          type="text"
+          type="date"
           formControlName="endDate"
         ></app-input>
       </div>
@@ -78,6 +78,38 @@
       </div>
     </form>
   </div>
+
+  <div class="summary-section" *ngIf="reportData.length > 0">
+    <div class="summary-cards">
+      <div class="summary-card">
+        <h3>Total Transacciones</h3>
+        <p class="summary-value">{{ reportData.length }}</p>
+      </div>
+      <div class="summary-card">
+        <h3>Total Depósitos</h3>
+        <p class="summary-value positive">
+          {{ formatCurrency(totalDeposits) }}
+        </p>
+      </div>
+      <div class="summary-card">
+        <h3>Total Retiros</h3>
+        <p class="summary-value negative">
+          {{ formatCurrency(totalWithdrawals) }}
+        </p>
+      </div>
+      <div class="summary-card">
+        <h3>Balance Neto</h3>
+        <p
+          class="summary-value"
+          [class.positive]="netBalance >= 0"
+          [class.negative]="netBalance < 0"
+        >
+          {{ formatCurrency(netBalance) }}
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div class="table-section">
     <app-table
       [data]="reportData"

@@ -88,9 +88,8 @@ export class CustomerFormComponent implements OnInit {
       },
       error: (error) => {
         this.notificationService.showError(
-          error.message || 'Error al cargar el cliente'
+          `Error al cargar el cliente: ${error.error.message || error.message}`
         );
-        console.error('Error loading customer:', error);
         this.goBack();
       },
     });
@@ -160,7 +159,6 @@ export class CustomerFormComponent implements OnInit {
               error.error.message || error.message
             }`
           );
-          console.error('Error saving customer:', error.error);
           this.isSubmitting = false;
         },
       });

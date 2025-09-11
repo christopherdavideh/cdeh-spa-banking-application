@@ -35,7 +35,7 @@ export class TransactionService {
     if (endDate) params = params.set('endDate', endDate);
 
     return this.http.get<TransactionResponse[]>(
-      `${this.baseUrl}/customer/${customerId}/account/${accountNumber}`,
+      `${this.baseUrl}/cliente/${customerId}/numero/${accountNumber}`,
       { params }
     );
   }

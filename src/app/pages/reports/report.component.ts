@@ -49,8 +49,8 @@ export class ReportesComponent implements OnInit {
     { key: 'clientName', label: 'Cliente', sortable: true },
     { key: 'sourceAccount', label: 'Cuenta', sortable: true },
     { key: 'accountType', label: 'Tipo Cuenta', sortable: true },
-    { key: 'formattedAmount', label: 'Monto', sortable: true },
     { key: 'formattedInitialBalance', label: 'Saldo Inicial', sortable: true },
+    { key: 'formattedAmount', label: 'Monto', sortable: true },
     { key: 'formattedAvailableBalance', label: 'Saldo Final', sortable: true },
     { key: 'formattedDate', label: 'Fecha', sortable: true },
     { key: 'transactionType', label: 'Tipo', sortable: true },
@@ -101,8 +101,9 @@ export class ReportesComponent implements OnInit {
         this.applyFilters();
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar los datos');
-        console.error('Error loading data:', error);
+        this.notificationService.showError(
+          `Error al cargar los datos: ${error.error.message || error.message}`
+        );
       },
     });
   }
@@ -117,7 +118,6 @@ export class ReportesComponent implements OnInit {
       this.customerAccounts = [];
     }
 
-    // Reset account selection
     this.filterForm.get('sourceAccount')?.setValue('');
   }
 
@@ -146,32 +146,29 @@ export class ReportesComponent implements OnInit {
           },
           error: (error) => {
             this.notificationService.showError(
-              'Error al cargar los movimientos'
+              `Error al cargar los movimientos: ${
+                error.error.message || error.message
+              }`
             );
-            console.error('Error loading movimientos:', error);
           },
         });
     } else {
-      // All movements with date filter
       this.transactionService.getAllTransactions().subscribe({
         next: (transactions) => {
           let filteredTransactions = transactions;
 
-          // Apply customer filter
           if (filters.customerId) {
             filteredTransactions = filteredTransactions.filter(
               (m) => m.customerId === filters.customerId
             );
           }
 
-          // Apply account filter
           if (filters.sourceAccount) {
             filteredTransactions = filteredTransactions.filter(
               (m) => m.sourceAccount === filters.sourceAccount
             );
           }
 
-          // Apply date filters
           if (filters.startDate) {
             const startDate = new Date(filters.startDate);
             filteredTransactions = filteredTransactions.filter(
@@ -189,8 +186,11 @@ export class ReportesComponent implements OnInit {
           this.processReportData(filteredTransactions);
         },
         error: (error) => {
-          this.notificationService.showError('Error al cargar los movimientos');
-          console.error('Error loading movimientos:', error);
+          this.notificationService.showError(
+            `Error al cargar los movimientos: ${
+              error.error.message || error.message
+            }`
+          );
         },
       });
     }
@@ -255,7 +255,6 @@ export class ReportesComponent implements OnInit {
       return;
     }
 
-    // Simple PDF generation using window.print() with CSS
     const printWindow = window.open('', '_blank');
     if (printWindow) {
       const filters = this.filterForm.value;
