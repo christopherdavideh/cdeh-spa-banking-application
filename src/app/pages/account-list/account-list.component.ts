@@ -32,11 +32,6 @@ export class AccountListComponent implements OnInit {
 
   actions: TableAction[] = [
     {
-      label: 'Ver',
-      variant: 'primary',
-      action: (accountData) => this.viewAccount(accountData),
-    },
-    {
       label: 'Editar',
       variant: 'secondary',
       action: (accountData) => this.editAccount(accountData),

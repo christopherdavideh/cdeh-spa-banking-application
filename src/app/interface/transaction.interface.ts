@@ -11,7 +11,7 @@ export interface TransactionRequest {
 }
 
 export interface TransactionResponse {
-  id: string;
+  transactionId: string;
   customerId: string;
   sourceAccount: string;
   initialBalance: number;

@@ -35,8 +35,9 @@ export class TransactionListComponent implements OnInit {
   transactionsWithData: any[] = [];
 
   columns: TableColumn[] = [
-    { key: 'clientName', label: 'Cliente', sortable: true },
+    { key: 'customerName', label: 'Cliente', sortable: true },
     { key: 'sourceAccount', label: 'Cuenta', sortable: true },
+    { key: 'accountType', label: 'Tipo', sortable: true },
     { key: 'formattedAmount', label: 'Monto', sortable: true },
     { key: 'formattedBalance', label: 'Saldo Disponible', sortable: true },
     { key: 'formattedDate', label: 'Fecha', sortable: true },
@@ -44,14 +45,6 @@ export class TransactionListComponent implements OnInit {
   ];
 
   actions: TableAction[] = [
-    {
-      label: 'Ver',
-      variant: 'primary',
-      action: (transaction) => {
-        console.log('Acción Ver clickeada para:', transaction);
-        this.viewTransaction(transaction);
-      },
-    },
     {
       label: 'Editar',
       variant: 'secondary',
@@ -89,10 +82,9 @@ export class TransactionListComponent implements OnInit {
       customers: this.customerService.getAllCustomers(),
       accounts: this.accountService.getAllAccounts(),
     }).subscribe({
-      next: ({ transactions, customers, accounts }) => {
+      next: ({ transactions }) => {
+        console.log('Datos cargados:', { transactions });
         this.transactions = transactions || [];
-        this.customers = customers || [];
-        this.accounts = accounts || [];
         this.processTransactionsData();
       },
       error: (error) => {
@@ -104,17 +96,8 @@ export class TransactionListComponent implements OnInit {
 
   private processTransactionsData(): void {
     this.transactionsWithData = this.transactions.map((transaction) => {
-      const customer = this.customers.find(
-        (c) => c.id === transaction.customerId
-      );
-      const account = this.accounts.find(
-        (a) => a.accountNumber === transaction.sourceAccount
-      );
-
       return {
         ...transaction,
-        clientName: customer ? customer.party.name : 'Cliente no encontrado',
-        accountType: account ? account.accountType : 'N/A',
         formattedAmount: CurrencyUtils.formatCurrency(transaction.amount),
         formattedBalance: CurrencyUtils.formatCurrency(
           transaction.availableBalance
@@ -153,9 +136,12 @@ export class TransactionListComponent implements OnInit {
   }
 
   viewTransaction(transaction: TransactionResponse): void {
-    console.log('Navegando a ver transacción:', transaction.id);
+    console.log('Navegando a ver transacción:', transaction.transactionId);
     try {
-      const result = this.router.navigate(['/transactions', transaction.id]);
+      const result = this.router.navigate([
+        '/transactions',
+        transaction.transactionId,
+      ]);
       result
         .then((success) => {
           console.log('Navegación Ver exitosa:', success);
@@ -169,11 +155,11 @@ export class TransactionListComponent implements OnInit {
   }
 
   editTransaction(transaction: TransactionResponse): void {
-    console.log('Navegando a editar transacción:', transaction.id);
+    console.log('Navegando a editar transacción:', transaction.transactionId);
     try {
       const result = this.router.navigate([
         '/transactions',
-        transaction.id,
+        transaction.transactionId,
         'edit',
       ]);
       result
@@ -190,20 +176,22 @@ export class TransactionListComponent implements OnInit {
 
   deleteTransaction(transaction: TransactionResponse): void {
     if (confirm('¿Está seguro de que desea eliminar esta transacción?')) {
-      this.transactionService.deleteTransaction(transaction.id).subscribe({
-        next: () => {
-          this.notificationService.showSuccess(
-            'Transacción eliminada exitosamente'
-          );
-          this.loadData();
-        },
-        error: (error) => {
-          this.notificationService.showError(
-            'Error al eliminar la transacción'
-          );
-          console.error('Error deleting transaction:', error);
-        },
-      });
+      this.transactionService
+        .deleteTransaction(transaction.transactionId)
+        .subscribe({
+          next: () => {
+            this.notificationService.showSuccess(
+              'Transacción eliminada exitosamente'
+            );
+            this.loadData();
+          },
+          error: (error) => {
+            this.notificationService.showError(
+              'Error al eliminar la transacción'
+            );
+            console.error('Error deleting transaction:', error);
+          },
+        });
     }
   }
 }

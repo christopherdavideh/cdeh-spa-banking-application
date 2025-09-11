@@ -29,11 +29,6 @@ export class CustomerListComponent implements OnInit {
 
   actions: TableAction[] = [
     {
-      label: 'Ver',
-      variant: 'primary',
-      action: (customer) => this.viewCustomer(customer),
-    },
-    {
       label: 'Editar',
       variant: 'secondary',
       action: (customer) => this.editCustomer(customer),
@@ -72,11 +67,11 @@ export class CustomerListComponent implements OnInit {
   }
 
   viewCustomer(customer: ClientResponse): void {
-    this.router.navigate(['/customers', customer.id]);
+    this.router.navigate(['/customers', customer.customerId]);
   }
 
   editCustomer(customer: ClientResponse): void {
-    this.router.navigate(['/customers', customer.id, 'edit']);
+    this.router.navigate(['/customers', customer.customerId, 'edit']);
   }
 
   deleteCustomer(customer: ClientResponse): void {
@@ -85,7 +80,7 @@ export class CustomerListComponent implements OnInit {
         `¿Está seguro de que desea eliminar al cliente ${customer.party.name}?`
       )
     ) {
-      this.customerService.deleteCustomer(customer.id).subscribe({
+      this.customerService.deleteCustomer(customer.customerId).subscribe({
         next: () => {
           this.notificationService.showSuccess(
             'Cliente eliminado exitosamente'

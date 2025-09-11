@@ -199,7 +199,7 @@ export class ReportesComponent implements OnInit {
   private processReportData(transactions: TransactionResponse[]): void {
     this.reportData = transactions.map((transaction) => {
       const customer = this.customers.find(
-        (c) => c.id === transaction.customerId
+        (c) => c.customerId === transaction.customerId
       );
       const account = this.accounts.find(
         (c) => c.accountNumber === transaction.sourceAccount
@@ -260,7 +260,8 @@ export class ReportesComponent implements OnInit {
     if (printWindow) {
       const filters = this.filterForm.value;
       const customer = filters.customerId
-        ? this.customers.find((c) => c.id === filters.customerId) || null
+        ? this.customers.find((c) => c.customerId === filters.customerId) ||
+          null
         : null;
       const account = filters.sourceAccount
         ? this.accounts.find(

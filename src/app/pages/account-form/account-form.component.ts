@@ -64,7 +64,8 @@ export class AccountFormComponent implements OnInit {
   private loadCustomers(): void {
     this.customerService.getAllCustomers().subscribe({
       next: (customers) => {
-        this.customers = customers.filter((c) => c.customer.status);
+        this.customers = customers.filter((c) => c.status);
+        console.log(this.customers);
       },
       error: (error) => {
         this.notificationService.showError('Error al cargar los clientes');

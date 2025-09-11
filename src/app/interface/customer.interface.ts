@@ -19,9 +19,8 @@ export interface ClientRequest {
 }
 
 export interface ClientResponse {
-  id: string;
+  customerId: string;
   party: Party;
-  customer: Customer;
-  createdAt?: string;
-  updatedAt?: string;
+  password: string;
+  status?: boolean;
 }

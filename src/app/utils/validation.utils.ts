@@ -30,7 +30,6 @@ export class ValidationUtils {
   }
 
   static isValidIdentification(identification: string): boolean {
-    // Ecuadorian ID validation (simplified)
     if (!identification || identification.length !== 10) {
       return false;
     }
@@ -41,8 +40,6 @@ export class ValidationUtils {
     if (province < 1 || province > 24) {
       return false;
     }
-
-    // Luhn algorithm validation
     let sum = 0;
     for (let i = 0; i < 9; i++) {
       let digit = digits[i];

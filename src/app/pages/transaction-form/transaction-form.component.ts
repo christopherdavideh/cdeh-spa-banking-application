@@ -83,7 +83,7 @@ export class TransactionFormComponent implements OnInit {
       accounts: this.accountService.getAllAccounts(),
     }).subscribe({
       next: ({ customers, accounts }) => {
-        this.customers = customers.filter((c) => c.customer.status);
+        this.customers = customers.filter((c) => c.status);
         this.accounts = accounts.filter((c) => c.accountStatus);
       },
       error: (error) => {

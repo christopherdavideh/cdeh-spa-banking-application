@@ -82,12 +82,14 @@ export class CustomerFormComponent implements OnInit {
           gender: customer.party.gender,
           phone: customer.party.phone,
           address: customer.party.address,
-          password: customer.customer.password,
-          status: customer.customer.status,
+          password: customer.password,
+          status: customer.status,
         });
       },
       error: (error) => {
-        this.notificationService.showError('Error al cargar el cliente');
+        this.notificationService.showError(
+          error.message || 'Error al cargar el cliente'
+        );
         console.error('Error loading customer:', error);
         this.goBack();
       },
@@ -153,8 +155,12 @@ export class CustomerFormComponent implements OnInit {
           this.goBack();
         },
         error: (error) => {
-          this.notificationService.showError('Error al guardar el cliente');
-          console.error('Error saving customer:', error);
+          this.notificationService.showError(
+            `Error al guardar el cliente: ${
+              error.error.message || error.message
+            }`
+          );
+          console.error('Error saving customer:', error.error);
           this.isSubmitting = false;
         },
       });
